@@ -1,0 +1,49 @@
+package com.foodie.service;
+
+import com.foodie.fixtures.entity.OrderFixture;
+import com.foodie.fixtures.request.CreateOrderRequestFixture;
+import com.foodie.model.entity.Order;
+import com.foodie.model.enums.OrderStatus;
+import com.foodie.model.response.OrderResponse;
+import com.foodie.repository.OrderRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+public class OrderServiceTest {
+    @Mock
+    private OrderRepository orderRepository;
+
+    @InjectMocks
+    private OrderService orderService;
+
+    @BeforeEach
+    void setup() {
+        MockitoAnnotations.openMocks(this);
+    }
+
+    @Test
+    void shouldCreateOrderSuccessfully() {
+        OrderResponse orderResponse = orderService.createOrder(CreateOrderRequestFixture.defaultRequest());
+
+        assertNotNull(orderResponse);
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(captor.capture());
+
+        Order captured = captor.getValue();
+
+        assertThat(captured.getStatus()).isEqualTo(OrderStatus.PLACED);
+        assertThat(captured.getCreatedAt()).isNotNull();
+        assertThat(captured.getUpdatedAt()).isNotNull();
+        assertThat(captured.getItems()).allMatch(i -> i.getOrder() == captured);
+
+        assertThat(orderResponse.orderId()).isEqualTo("1");
+    }
+}

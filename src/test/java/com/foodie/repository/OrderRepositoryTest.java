@@ -21,9 +21,7 @@ public class OrderRepositoryTest {
 
     @Test
     void shouldSaveOrderUsingMock() {
-        Order order = OrderFixture.aDefaultOrder();
-
-
+        Order order = OrderFixture.defaultOrder();
         orderRepository.save(order);
 
         ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
