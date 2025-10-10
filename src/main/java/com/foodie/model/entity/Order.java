@@ -1,11 +1,13 @@
 package com.foodie.model.entity;
 
 import com.foodie.model.enums.OrderStatus;
+import com.foodie.model.request.CreateOrderRequest;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -31,8 +33,8 @@ public class Order {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
-    private List<OrderItem> items;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL,  orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
 
     public Order(String customerId, String restaurantId, OrderStatus status, BigDecimal totalAmount) {
         this.customerId = customerId;
@@ -41,5 +43,21 @@ public class Order {
         this.totalAmount = totalAmount;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public static Order from(CreateOrderRequest request) {
+        Order order = new Order(
+                request.customerId(),
+                request.restaurantId(),
+                request.status(),
+                request.totalAmount()
+        );
+
+        request.items().forEach(itemReq -> {
+            OrderItem item = OrderItem.from(itemReq, order);
+            order.items.add(item);
+        });
+
+        return order;
     }
 }

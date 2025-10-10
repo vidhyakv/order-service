@@ -1,5 +1,6 @@
 package com.foodie.model.entity;
 
+import com.foodie.model.request.OrderItemRequest;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -29,5 +30,15 @@ public class OrderItem {
         this.itemId = itemId;
         this.quantity = quantity;
         this.price = price;
+    }
+
+    public static OrderItem from(OrderItemRequest request, Order order) {
+        OrderItem item = new OrderItem(
+                request.itemId(),
+                request.quantity(),
+                request.price()
+        );
+        item.setOrder(order);
+        return item;
     }
 }
