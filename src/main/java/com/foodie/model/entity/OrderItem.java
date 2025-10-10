@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @Table(name = "order_items")
 public class OrderItem {
 
@@ -18,12 +17,17 @@ public class OrderItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String foodItemId;
-    private String foodName;
+    private Long itemId;
     private int quantity;
     private BigDecimal price;
 
     @ManyToOne
     @JoinColumn(name = "order_id")
     private Order order;
+
+    public OrderItem(Long itemId, Integer quantity, BigDecimal price) {
+        this.itemId = itemId;
+        this.quantity = quantity;
+        this.price = price;
+    }
 }

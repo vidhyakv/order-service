@@ -31,19 +31,26 @@ public class OrderServiceTest {
 
     @Test
     void shouldCreateOrderSuccessfully() {
+        when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> OrderFixture.anOrder(it->{
+                    it.setId(1L);
+                    return it;
+                }));
+
         OrderResponse orderResponse = orderService.createOrder(CreateOrderRequestFixture.defaultRequest());
 
         assertNotNull(orderResponse);
+        assertThat(orderResponse.orderId()).isEqualTo(1L);
+
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(captor.capture());
 
         Order captured = captor.getValue();
-
         assertThat(captured.getStatus()).isEqualTo(OrderStatus.PLACED);
         assertThat(captured.getCreatedAt()).isNotNull();
         assertThat(captured.getUpdatedAt()).isNotNull();
-        assertThat(captured.getItems()).allMatch(i -> i.getOrder() == captured);
-
-        assertThat(orderResponse.orderId()).isEqualTo("1");
+        assertThat(captured.getItems())
+                .isNotEmpty()
+                .allMatch(item -> item.getOrder() == captured);
     }
 }

@@ -3,8 +3,7 @@ package com.foodie.model.request;
 import java.math.BigDecimal;
 
 public record OrderItemRequest(
-        Long id,
-        String itemName,
+        Long itemId,
         Integer quantity,
         BigDecimal price
 ) {}

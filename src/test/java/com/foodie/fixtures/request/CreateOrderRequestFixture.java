@@ -12,13 +12,13 @@ public class CreateOrderRequestFixture {
 
     public static CreateOrderRequest defaultRequest() {
         return new CreateOrderRequest(
-                1L,
+                "1",
                 "resto_123",
                 new BigDecimal("499.99"),
                 OrderStatus.PLACED,
                 List.of(
-                        new OrderItemRequest(1L, "Burger", 2, new BigDecimal("199.99")),
-                        new OrderItemRequest(2L, "Fries", 1, new BigDecimal("99.99"))
+                        new OrderItemRequest(1L, 2, new BigDecimal("199.99")),
+                        new OrderItemRequest(2L, 1, new BigDecimal("99.99"))
                 )
         );
     }
