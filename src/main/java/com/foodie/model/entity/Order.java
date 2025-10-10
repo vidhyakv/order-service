@@ -33,4 +33,13 @@ public class Order {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items;
+
+    public Order(String customerId, String restaurantId, OrderStatus status, BigDecimal totalAmount) {
+        this.customerId = customerId;
+        this.restaurantId = restaurantId;
+        this.status = status;
+        this.totalAmount = totalAmount;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
 }

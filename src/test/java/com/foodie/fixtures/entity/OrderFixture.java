@@ -23,11 +23,9 @@ public class OrderFixture {
 
         List<OrderItem> items = new ArrayList<>();
         OrderItem item = new OrderItem();
-        item.setId(1L);
         item.setItemId(1L);
         item.setQuantity(2);
         item.setPrice(new BigDecimal("199.99"));
-        item.setOrder(order);
         items.add(item);
 
         order.setItems(items);
