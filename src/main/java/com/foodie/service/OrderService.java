@@ -14,6 +14,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
 
     public OrderResponse createOrder(CreateOrderRequest createOrderRequest) {
-        return new OrderResponse(1L,"ExternalOrderId");
+        Order savedOrder = orderRepository.save(createOrderRequest.toDomain());
+        return new OrderResponse(savedOrder.getId(),"ExternalOrderId");
     }
 }
