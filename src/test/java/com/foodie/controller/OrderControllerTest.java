@@ -1,9 +1,9 @@
 package com.foodie.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.foodie.model.enums.OrderStatus;
+import com.foodie.exception.GlobalExceptionHandler;
+import com.foodie.fixtures.request.CreateOrderRequestFixture;
 import com.foodie.model.request.CreateOrderRequest;
-import com.foodie.model.request.OrderItemRequest;
 import com.foodie.model.response.OrderResponse;
 import com.foodie.service.OrderService;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,9 +14,6 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -35,6 +32,8 @@ class OrderControllerTest {
     @InjectMocks
     private OrderController orderController;
 
+    private final CreateOrderRequest request = CreateOrderRequestFixture.defaultRequest();
+
     @BeforeEach
     void setup() {
         MockitoAnnotations.openMocks(this);
@@ -45,14 +44,6 @@ class OrderControllerTest {
 
     @Test
     void shouldCreateOrderAndReturn201() throws Exception {
-        CreateOrderRequest request = new CreateOrderRequest(
-                "cust_1",
-                "resto_1",
-                new BigDecimal("100.00"),
-                OrderStatus.PLACED,
-                List.of(new OrderItemRequest(1L, 2, new BigDecimal("50.00")))
-        );
-
         when(orderService.createOrder(any(CreateOrderRequest.class)))
                 .thenReturn(new OrderResponse(123L, "ExternalOrderId"));
 
@@ -82,6 +73,21 @@ class OrderControllerTest {
                         .content(invalidJson))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void shouldReturn500WhenRuntimeExceptionOccurs() throws Exception {
+        when(orderService.createOrder(any(CreateOrderRequest.class)))
+                .thenThrow(new RuntimeException("Something went wrong internally"));
+
+        mockMvc.perform(post("/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("Internal server error"))
+                .andExpect(jsonPath("$.message").value("An unexpected error occurred. Please contact support."));
+    }
 }
+
 
 
