@@ -1,11 +1,13 @@
 package com.foodie.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.foodie.exception.*;
 import com.foodie.exception.GlobalExceptionHandler;
 import com.foodie.fixtures.request.CreateOrderRequestFixture;
 import com.foodie.model.request.CreateOrderRequest;
 import com.foodie.model.response.OrderResponse;
 import com.foodie.service.OrderService;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -19,13 +21,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class OrderControllerTest {
 
     private MockMvc mockMvc;
 
-    private ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Mock
     private OrderService orderService;
@@ -55,6 +58,42 @@ class OrderControllerTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.orderId").value(123))
                 .andExpect(jsonPath("$.externalOrderId").value("ExternalOrderId"));
+    }
+
+    @Test
+    void shouldGetOrderByIdAndReturn200() throws Exception {
+        when(orderService.getOrderById(123L))
+                .thenReturn(new OrderResponse(123L, "ExternalOrderId"));
+
+        mockMvc.perform(get("/orders/123"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.orderId").value(123))
+                .andExpect(jsonPath("$.externalOrderId").value("ExternalOrderId"));
+    }
+
+    @Test
+    void shouldReturn404WhenOrderNotFoundFromService() throws Exception {
+        when(orderService.getOrderById(404L))
+                .thenThrow(new com.foodie.exception.NotFoundException("Order not found with id: 404"));
+
+        mockMvc.perform(get("/orders/404"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message", Matchers.containsString("Order not found")));
+    }
+
+    @Test
+    void shouldReturn400WhenBadRequestInService() throws Exception {
+        when(orderService.getOrderById(0L))
+                .thenThrow(new BadRequestException("Order id must be a positive number"));
+
+        mockMvc.perform(get("/orders/0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message", Matchers.containsString("positive number")));
     }
 
 

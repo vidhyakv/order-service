@@ -1,6 +1,7 @@
 package com.foodie.service;
 
 import com.foodie.exception.ServerErrorException;
+import com.foodie.exception.BadRequestException;
 import com.foodie.fixtures.request.CreateOrderRequestFixture;
 import com.foodie.model.entity.Order;
 import com.foodie.model.enums.OrderStatus;
@@ -69,5 +70,37 @@ public class OrderServiceTest {
                 .hasRootCauseInstanceOf(RuntimeException.class);
 
         verify(orderRepository, times(1)).save(any(Order.class));
+    }
+
+    @Test
+    void shouldGetOrderByIdSuccessfully() {
+        long orderId = 10L;
+        Order order = new Order();
+        order.setId(orderId);
+        when(orderRepository.findById(orderId)).thenReturn(java.util.Optional.of(order));
+
+        OrderResponse response = orderService.getOrderById(orderId);
+
+        assertNotNull(response);
+        assertThat(response.orderId()).isEqualTo(orderId);
+        verify(orderRepository, times(1)).findById(orderId);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenOrderMissing() {
+        long orderId = 999L;
+        when(orderRepository.findById(orderId)).thenReturn(java.util.Optional.empty());
+
+        assertThatThrownBy(() -> orderService.getOrderById(orderId))
+                .isInstanceOf(com.foodie.exception.NotFoundException.class)
+                .hasMessageContaining("Order not found with id: " + orderId);
+        verify(orderRepository, times(1)).findById(orderId);
+    }
+
+    @Test
+    void shouldThrowBadRequestWhenIdInvalid() {
+        assertThatThrownBy(() -> orderService.getOrderById(0L))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("positive number");
     }
 }
