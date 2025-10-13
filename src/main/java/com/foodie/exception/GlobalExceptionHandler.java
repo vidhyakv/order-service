@@ -13,6 +13,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.HashMap;
 import java.util.Map;
 
+import com.foodie.util.ErrorMessages;
+
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -37,14 +39,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   @NonNull WebRequest request) {
         log.error("Malformed JSON request: {}", ex.getMessage());
         return ResponseEntity.badRequest()
-                .body(Map.of("error", "Invalid request body", "message", ex.getLocalizedMessage()));
+                .body(Map.of("error", ErrorMessages.INVALID_REQUEST_BODY, "message", ex.getLocalizedMessage()));
     }
 
     @ExceptionHandler(ServerErrorException.class)
     public ResponseEntity<?> handleServerError(ServerErrorException e, WebRequest request) {
         log.error("Server error: {}", e.getMessage(), e);
         return ResponseEntity.internalServerError()
-                .body(Map.of("error", "Internal server error", "message", e.getMessage()));
+                .body(Map.of("error", ErrorMessages.INTERNAL_SERVER_ERROR, "message", e.getMessage()));
     }
 
     @ExceptionHandler({IllegalArgumentException.class, ResourceNotFoundException.class})
@@ -57,7 +59,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(BadRequestException ex) {
-        ErrorResponse error = new ErrorResponse("Bad Request", ex.getMessage());
+        ErrorResponse error = new ErrorResponse(ErrorMessages.BAD_REQUEST, ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(error);
@@ -68,8 +70,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Unhandled runtime exception caught globally: {}", e.getMessage(), e);
         return ResponseEntity.internalServerError()
                 .body(Map.of(
-                        "error", "Internal server error",
-                        "message", "An unexpected error occurred. Please contact support."
+                        "error", ErrorMessages.INTERNAL_SERVER_ERROR,
+                        "message", ErrorMessages.UNEXPECTED_ERROR_CONTACT_SUPPORT
                 ));
     }
 }

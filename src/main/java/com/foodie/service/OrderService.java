@@ -3,6 +3,7 @@ package com.foodie.service;
 import com.foodie.exception.ServerErrorException;
 import com.foodie.exception.BadRequestException;
 import com.foodie.exception.ResourceNotFoundException;
+import com.foodie.util.ErrorMessages;
 import com.foodie.model.entity.Order;
 import com.foodie.model.request.CreateOrderRequest;
 import com.foodie.model.response.OrderResponse;
@@ -27,15 +28,15 @@ public class OrderService {
                 .map(Order::from)
                 .map(this::saveOrThrow)
                 .map(savedOrder -> new OrderResponse(savedOrder.getId(), externalOrderId))
-                .orElseThrow(() -> new ServerErrorException("Failed to create order"));
+                .orElseThrow(() -> new ServerErrorException(ErrorMessages.FAILED_TO_CREATE_ORDER));
     }
 
     public OrderResponse getOrderById(Long id) {
         if (id == null || id <= 0) {
-            throw new BadRequestException("Order id must be a positive number");
+            throw new BadRequestException(ErrorMessages.INVALID_ORDER_ID);
         }
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(String.format(ErrorMessages.ORDER_NOT_FOUND_WITH_ID, id)));
         return new OrderResponse(order.getId(), externalOrderId);
     }
 
@@ -43,7 +44,7 @@ public class OrderService {
         try {
             return orderRepository.save(order);
         } catch (Exception e) {
-            throw new ServerErrorException("Failed to save order: " + e.getMessage(), e);
+            throw new ServerErrorException(String.format(ErrorMessages.FAILED_TO_SAVE_ORDER, e.getMessage()), e);
         }
     }
 }
