@@ -2,7 +2,7 @@ package com.foodie.service;
 
 import com.foodie.exception.ServerErrorException;
 import com.foodie.exception.BadRequestException;
-import com.foodie.exception.NotFoundException;
+import com.foodie.exception.ResourceNotFoundException;
 import com.foodie.model.entity.Order;
 import com.foodie.model.request.CreateOrderRequest;
 import com.foodie.model.response.OrderResponse;
@@ -35,7 +35,7 @@ public class OrderService {
             throw new BadRequestException("Order id must be a positive number");
         }
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Order not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));
         return new OrderResponse(order.getId(), externalOrderId);
     }
 

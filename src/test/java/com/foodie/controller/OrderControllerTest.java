@@ -75,7 +75,7 @@ class OrderControllerTest {
     @Test
     void shouldReturn404WhenOrderNotFoundFromService() throws Exception {
         when(orderService.getOrderById(404L))
-                .thenThrow(new com.foodie.exception.NotFoundException("Order not found with id: 404"));
+                .thenThrow(new ResourceNotFoundException("Order not found with id: 404"));
 
         mockMvc.perform(get("/orders/404"))
                 .andExpect(status().isNotFound())

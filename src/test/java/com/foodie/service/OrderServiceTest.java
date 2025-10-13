@@ -1,5 +1,6 @@
 package com.foodie.service;
 
+import com.foodie.exception.ResourceNotFoundException;
 import com.foodie.exception.ServerErrorException;
 import com.foodie.exception.BadRequestException;
 import com.foodie.fixtures.request.CreateOrderRequestFixture;
@@ -92,7 +93,7 @@ public class OrderServiceTest {
         when(orderRepository.findById(orderId)).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> orderService.getOrderById(orderId))
-                .isInstanceOf(com.foodie.exception.NotFoundException.class)
+                .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Order not found with id: " + orderId);
         verify(orderRepository, times(1)).findById(orderId);
     }
