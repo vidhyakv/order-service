@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -56,23 +57,31 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.externalOrderId").value("ExternalOrderId"));
     }
 
+
     @Test
     void shouldReturn400WhenRequestInvalid() throws Exception {
         String invalidJson = """
-                {
-                  "customerId": "",
-                  "restaurantId": "resto_1",
-                  "totalAmount": 100.00,
-                  "status": "PLACED",
-                  "items": [{ "itemId": 1, "quantity": 1, "price": 100.00 }]
-                }
-                """;
+            {
+              "customerId": "",
+              "restaurantId": "resto_1",
+              "totalAmount": 100.00,
+              "status": "PLACED",
+              "items": [{ "itemId": 1, "quantity": 1, "price": 100.00 }]
+            }
+            """;
 
-        mockMvc.perform(post("/orders")
+        String responseContent = mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidJson))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertTrue(responseContent.contains("customerId"),
+                "Response should contain validation error for customerId");
     }
+
 
     @Test
     void shouldReturn500WhenRuntimeExceptionOccurs() throws Exception {

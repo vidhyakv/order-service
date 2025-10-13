@@ -21,16 +21,17 @@ public class OrderService {
     public OrderResponse createOrder(CreateOrderRequest request) {
         return Optional.of(request)
                 .map(Order::from)
-                .map(this::safeSave)
+                .map(this::saveOrThrow) // cleaner: delegate exception handling
                 .map(savedOrder -> new OrderResponse(savedOrder.getId(), "ExternalOrderId"))
                 .orElseThrow(() -> new ServerErrorException("Failed to create order"));
     }
 
-    private Order safeSave(Order order) {
+    private Order saveOrThrow(Order order) {
         try {
             return orderRepository.save(order);
         } catch (Exception e) {
-            throw new ServerErrorException("Failed to save order: " + e.getMessage());
+            throw new ServerErrorException("Failed to save order: " + e.getMessage(), e);
         }
     }
+
 }

@@ -1,5 +1,6 @@
 package com.foodie.service;
 
+import com.foodie.exception.ServerErrorException;
 import com.foodie.fixtures.request.CreateOrderRequestFixture;
 import com.foodie.model.entity.Order;
 import com.foodie.model.enums.OrderStatus;
@@ -13,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
@@ -54,5 +56,18 @@ public class OrderServiceTest {
         assertThat(captured.getItems()).isNotEmpty();
         assertThat(captured.getItems())
                 .allMatch(item -> item.getOrder() == captured);
+    }
+
+    @Test
+    void shouldThrowServerErrorExceptionWhenRepositoryFails() {
+        when(orderRepository.save(any(Order.class)))
+                .thenThrow(new RuntimeException("DB down"));
+
+        assertThatThrownBy(() -> orderService.createOrder(CreateOrderRequestFixture.defaultRequest()))
+                .isInstanceOf(ServerErrorException.class)
+                .hasMessageContaining("Failed to save order")
+                .hasRootCauseInstanceOf(RuntimeException.class);
+
+        verify(orderRepository, times(1)).save(any(Order.class));
     }
 }
