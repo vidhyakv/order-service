@@ -3,6 +3,7 @@ package com.foodie.service;
 import com.foodie.exception.ServerErrorException;
 import com.foodie.exception.BadRequestException;
 import com.foodie.exception.ResourceNotFoundException;
+import com.foodie.model.response.OrderDetail;
 import com.foodie.util.ErrorMessages;
 import com.foodie.model.entity.Order;
 import com.foodie.model.request.CreateOrderRequest;
@@ -31,13 +32,13 @@ public class OrderService {
                 .orElseThrow(() -> new ServerErrorException(ErrorMessages.FAILED_TO_CREATE_ORDER));
     }
 
-    public OrderResponse getOrderById(Long id) {
+    public OrderDetail getOrderById(Long id) {
         if (id == null || id <= 0) {
             throw new BadRequestException(ErrorMessages.INVALID_ORDER_ID);
         }
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format(ErrorMessages.ORDER_NOT_FOUND_WITH_ID, id)));
-        return new OrderResponse(order.getId(), externalOrderId);
+        return OrderDetail.from(order);
     }
 
     private Order saveOrThrow(Order order) {

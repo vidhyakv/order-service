@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.foodie.exception.*;
 import com.foodie.exception.GlobalExceptionHandler;
 import com.foodie.fixtures.request.CreateOrderRequestFixture;
+import com.foodie.fixtures.response.OrderDetailFixture;
 import com.foodie.model.request.CreateOrderRequest;
 import com.foodie.model.response.OrderResponse;
 import com.foodie.service.OrderService;
@@ -63,13 +64,13 @@ class OrderControllerTest {
     @Test
     void shouldGetOrderByIdAndReturn200() throws Exception {
         when(orderService.getOrderById(123L))
-                .thenReturn(new OrderResponse(123L, "ExternalOrderId"));
+                .thenReturn(OrderDetailFixture.defaultOrderDetail());
 
         mockMvc.perform(get("/orders/123"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.orderId").value(123))
-                .andExpect(jsonPath("$.externalOrderId").value("ExternalOrderId"));
+                .andExpect(jsonPath("$.customerId").value("1"));
     }
 
     @Test

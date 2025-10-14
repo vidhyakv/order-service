@@ -7,6 +7,7 @@ import com.foodie.fixtures.request.CreateOrderRequestFixture;
 import com.foodie.model.entity.Order;
 import com.foodie.model.enums.OrderStatus;
 import com.foodie.model.response.OrderResponse;
+import com.foodie.model.response.OrderDetail;
 import com.foodie.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,7 +81,7 @@ public class OrderServiceTest {
         order.setId(orderId);
         when(orderRepository.findById(orderId)).thenReturn(java.util.Optional.of(order));
 
-        OrderResponse response = orderService.getOrderById(orderId);
+        OrderDetail response = orderService.getOrderById(orderId);
 
         assertNotNull(response);
         assertThat(response.orderId()).isEqualTo(orderId);

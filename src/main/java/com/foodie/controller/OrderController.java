@@ -1,6 +1,7 @@
 package com.foodie.controller;
 
 import com.foodie.model.request.CreateOrderRequest;
+import com.foodie.model.response.OrderDetail;
 import com.foodie.model.response.OrderResponse;
 import com.foodie.service.OrderService;
 import jakarta.validation.Valid;
@@ -28,8 +29,8 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> getOrderById(@PathVariable Long id) {
-        OrderResponse response = orderService.getOrderById(id);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<OrderDetail> getOrderById(@PathVariable Long id) {
+        OrderDetail orderDetail = orderService.getOrderById(id);
+        return ResponseEntity.ok(orderDetail);
     }
 }
